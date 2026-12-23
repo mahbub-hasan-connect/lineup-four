@@ -2,7 +2,7 @@
 
 LineUp Four is a Connect Four game for phone, tablet and computer. Play against an AI that uses minimax search
 with alpha-beta pruning, or with a friend on the same device. It is plain HTML, CSS and
-JavaScript: nothing to install, no server and no libraries.
+JavaScript: no server and no libraries. It also works offline and can be installed like an app.
 
 ![The game on a computer](docs/screenshots/computer-light.png)
 
@@ -25,6 +25,7 @@ JavaScript: nothing to install, no server and no libraries.
 - Undo, restart, hint, and sound with a mute button
 - Scoreboard and unfinished game saved on the device
 - Calm, minimal look in light and dark mode
+- **Offline app (PWA)**: after the first visit it opens and plays without internet, and it can be installed on a phone or computer
 - The AI runs in a Web Worker, so the page stays smooth while it thinks
 
 ### Keyboard
@@ -69,6 +70,17 @@ In the original Python version, every heuristic played 300 games against the oth
 | H3 Threats | 114 | 169 | 17 |
 | **H4 Combined** | **191** | **94** | **15** |
 
+## Install it and play offline
+
+Open the game once with internet. After that it also works without internet, in the browser or as an app:
+
+- **Chrome or Edge on a computer**: use the install icon in the address bar.
+- **Chrome on Android**: open the menu, choose **Install and create shortcut** (or **Add to Home screen**), then **Install**.
+- **Safari on iPhone or iPad**: tap **Share**, then **Add to Home Screen**.
+
+`sw.js` keeps a copy of the game on the device. With internet the newest files are always used, so a
+new upload reaches everyone the next time they open the game online.
+
 ## Run it on your computer
 
 Browsers do not load JavaScript modules from a double-clicked file, so use a small local server.
@@ -88,7 +100,7 @@ You need Node.js 20 or newer. There is nothing to install.
 npm test
 ```
 
-The tests cover the rules, the search and the match with the original Python AI. For 504 positions
+The tests cover the rules, the search, the offline file list and the match with the original Python AI. For 504 positions
 and all four heuristics, `tests/fixtures/python-depth5.json` holds the heuristic value and the
 full set of equally best moves that Python found at depth 5. The JavaScript AI must give the same.
 
@@ -116,6 +128,9 @@ js/main.js            turns, buttons, dialogs and scores
 js/text.js            words that change while you play
 js/sound.js           sounds
 js/storage.js         saves on the device
+sw.js                 keeps a copy for offline play
+manifest.webmanifest  name and icons for the installed app
+icons/                app icons
 fonts/                Anek Latin (SIL Open Font License, see fonts/OFL.txt)
-tests/                rules, search and Python match
+tests/                rules, search, offline files and Python match
 ```

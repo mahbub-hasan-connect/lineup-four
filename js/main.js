@@ -579,3 +579,6 @@ drawAll();
 redraw();
 if (!load('seen-help', false)) openHelp();
 else if (!over && isAI(sideOf(board.turn))) moveAI();
+
+// Keeps a copy of the game on the device, so it opens without internet. See sw.js.
+navigator.serviceWorker?.register('sw.js').catch(() => {});
