@@ -6,7 +6,8 @@ import { COLS, ROWS } from './board.js';
 const CELL = 100;
 const EDGE = 20;
 const TOP = 104; // room above the board for the waiting disc
-const RADIUS = 41;
+const RADIUS = 35; // the holes
+const DISC = 31; // a little smaller, so each disc stands clear of its hole
 const WIDTH = COLS * CELL + 2 * EDGE;
 const HEIGHT = ROWS * CELL + 2 * EDGE;
 const NS = 'http://www.w3.org/2000/svg';
@@ -23,13 +24,12 @@ function svg(tag, attributes = {}, parent) {
 }
 
 /** A disc. Each side has its own mark, so colour is never the only difference. */
-function drawDisc(parent, side, x, y, r = RADIUS + 4) {
+function drawDisc(parent, side, x, y, r = DISC) {
   const place = svg('g', { transform: `translate(${x} ${y}) scale(${r / 45})` }, parent);
   const disc = svg('g', { class: `disc side-${side}` }, place);
-  svg('circle', { r: 45, class: 'disc-edge' }, disc);
-  svg('circle', { r: 45, cy: -3, class: 'disc-face' }, disc);
-  if (side === 'a') svg('circle', { r: 25, cy: -3, class: 'disc-mark ring' }, disc);
-  else svg('path', { d: 'M0-31 8-11 28-3 8 5 0 25-8 5-28-3-8-11Z', class: 'disc-mark star' }, disc);
+  svg('circle', { r: 45, class: 'disc-face' }, disc);
+  if (side === 'a') svg('circle', { r: 15, class: 'ring' }, disc);
+  else svg('path', { d: 'M0-21 5.5-5.5 21 0 5.5 5.5 0 21-5.5 5.5-21 0-5.5-5.5Z', class: 'star' }, disc);
   return disc;
 }
 
@@ -49,27 +49,32 @@ function frontPath(cols, rows, x0, y0, width, height, corner) {
 export class BoardView {
   constructor(container) {
     this.root = svg('svg', {
-      viewBox: `0 0 ${WIDTH} ${TOP + HEIGHT + 26}`,
+      viewBox: `0 0 ${WIDTH} ${TOP + HEIGHT + 4}`,
       class: 'board',
       'aria-hidden': 'true',
     });
     container.prepend(this.root);
     const { root } = this;
-    // Feet, back wall, discs, front and then the marks on top.
-    svg('path', { class: 'feet', d: `M34 ${TOP + HEIGHT - 30}h70l14 56H8zM${WIDTH - 104} ${TOP + HEIGHT - 30}h70l26 56H${WIDTH - 118}z` }, root);
     svg('rect', { class: 'back', x: 6, y: TOP + 6, width: WIDTH - 12, height: HEIGHT - 12, rx: 30 }, root);
-    this.discs = svg('g', {}, root);
+    // Back wall, shaded holes, discs, front and then the marks on top.
+    const shade = svg('linearGradient', { id: 'hole', x1: 0, y1: 0, x2: 0, y2: 1 }, svg('defs', {}, root));
+    svg('stop', { offset: 0, class: 'hole-top' }, shade);
+    svg('stop', { offset: 0.55, class: 'hole-low' }, shade);
+    this.#holes({ fill: 'url(#hole)' }, RADIUS + 1);
+    this.discs = svg('g', { class: 'discs' }, root);
     const front = frontPath(COLS, ROWS, 0, TOP, WIDTH, HEIGHT, 34);
     svg('path', { class: 'front', 'fill-rule': 'evenodd', d: front }, root);
-    this.rims = svg('g', { class: 'rims' }, root);
-    for (let row = 0; row < ROWS; row++) {
-      for (let col = 0; col < COLS; col++) {
-        svg('circle', { cx: centreX(col), cy: centreY(row), r: RADIUS }, this.rims);
-      }
-    }
+    this.#holes({ class: 'rims' }, RADIUS);
     this.marks = svg('g', {}, root);
     this.waiting = svg('g', {}, root);
     this.byCell = new Map();
+  }
+
+  #holes(attributes, r) {
+    const group = svg('g', attributes, this.root);
+    for (let row = 0; row < ROWS; row++) {
+      for (let col = 0; col < COLS; col++) svg('circle', { cx: centreX(col), cy: centreY(row), r }, group);
+    }
   }
 
   /** Redraw every disc at once, for undo, restart and a saved game. */
@@ -91,7 +96,7 @@ export class BoardView {
   #markLast(disc) {
     this.marks.querySelector('.last')?.remove();
     if (disc) {
-      svg('circle', { class: 'last', cx: centreX(disc.col), cy: centreY(disc.row), r: RADIUS - 3 }, this.marks);
+      svg('circle', { class: 'last', cx: centreX(disc.col), cy: centreY(disc.row), r: RADIUS + 5 }, this.marks);
     }
   }
 
@@ -130,7 +135,7 @@ export class BoardView {
     this.waiting.replaceChildren();
     if (!disc) return;
     drawDisc(this.waiting, disc.side, centreX(disc.col), 50);
-    const landing = { cx: centreX(disc.col), cy: centreY(disc.row), r: RADIUS - 6 };
+    const landing = { cx: centreX(disc.col), cy: centreY(disc.row), r: DISC - 2 };
     svg('circle', { ...landing, class: `landing side-${disc.side}` }, this.waiting);
   }
 
@@ -170,7 +175,7 @@ export function drawPicture(rows, { win = [], falling } = {}) {
       const x = centreX(c);
       const y = top + EDGE + r * CELL + CELL / 2;
       if (mark === 'a' || mark === 'b') drawDisc(discs, mark, x, y);
-      if (mark === '*') svg('circle', { class: 'landing side-a', cx: x, cy: y, r: RADIUS - 6 }, root);
+      if (mark === '*') svg('circle', { class: 'landing side-a', cx: x, cy: y, r: DISC - 2 }, root);
       if (win.includes(`${c},${r}`)) svg('circle', { class: 'win-ring', cx: x, cy: y, r: RADIUS + 1 }, root);
     }),
   );
@@ -183,6 +188,6 @@ export function drawPicture(rows, { win = [], falling } = {}) {
 /** One disc on its own, for the cards and buttons. */
 export function drawToken(side) {
   const root = svg('svg', { viewBox: '-48 -48 96 96', class: 'token', 'aria-hidden': 'true' });
-  drawDisc(root, side, 0, 0);
+  drawDisc(root, side, 0, 0, 42);
   return root;
 }

@@ -8,7 +8,7 @@ import { Board, COLS, P1, P2 } from './board.js';
 import { DEPTH, pickRandom } from './search.js';
 import { askAI } from './ai-client.js';
 import { BoardView, drawPicture, drawToken } from './board-view.js';
-import { getLanguage, number, setLanguage, t, translatePage } from './i18n.js';
+import { t } from './text.js';
 import { load, save } from './storage.js';
 import * as sound from './sound.js';
 
@@ -28,7 +28,6 @@ const settings = {
   colourB: 'yellow',
   muted: false,
   theme: null, // null follows the device
-  language: 'en',
   ...load('settings', {}),
 };
 let scores = { ...structuredClone(NO_SCORE), ...load('scores', {}) };
@@ -67,7 +66,7 @@ const dialogOpen = () => Boolean($('dialog[open]'));
 
 async function play(col) {
   if (!board.canDrop(col)) {
-    say('columnFull', { column: number(col + 1) });
+    say('columnFull', { column: col + 1 });
     return;
   }
   const id = gameId;
@@ -159,7 +158,7 @@ async function hint() {
   const col = moves[0];
   view.showHint({ col, row: board.heights[col] });
   sound.play('hint');
-  say('hintReady', { column: number(col + 1) });
+  say('hintReady', { column: col + 1 });
 }
 
 function saveGame() {
@@ -258,7 +257,7 @@ function drawStatus() {
 
 function drawColumns() {
   [...$('#columns').children].forEach((button, col) => {
-    button.setAttribute('aria-label', t('column', { column: number(col + 1), count: number(board.heights[col]) }));
+    button.setAttribute('aria-label', t('column', { column: col + 1, count: board.heights[col] }));
     button.setAttribute('aria-disabled', String(!canPlay() || !board.canDrop(col)));
   });
 }
@@ -275,8 +274,8 @@ function drawScore() {
     ? `${t('scoreAI')} (${t('against', { heuristic: t(settings.heuristic), level: t(settings.level) })})`
     : t('scoreTwo');
   const rows = [
-    [ai ? t('wins') : t('winsOf', { name: nameOf('a') }), a],
-    [ai ? t('losses') : t('winsOf', { name: nameOf('b') }), b],
+    [ai ? t('wins') : nameOf('a'), a],
+    [ai ? t('losses') : nameOf('b'), b],
     [t('draws'), draw],
   ];
   $('#score').replaceChildren(
@@ -285,7 +284,7 @@ function drawScore() {
       const dt = document.createElement('dt');
       const dd = document.createElement('dd');
       dt.textContent = label;
-      dd.textContent = number(value);
+      dd.textContent = value;
       group.append(dt, dd);
       return group;
     }),
@@ -491,8 +490,8 @@ function buildHelp() {
     const item = document.createElement('li');
     const title = document.createElement('h3');
     const text = document.createElement('p');
-    title.dataset.t = `help${i + 1}`;
-    text.dataset.t = `help${i + 1}text`;
+    title.textContent = t(`help${i + 1}`);
+    text.textContent = t(`help${i + 1}text`);
     item.append(picture, title, text);
     $('#steps').append(item);
   });
@@ -519,7 +518,7 @@ for (const dialog of document.querySelectorAll('dialog')) {
   dialog.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
 }
 
-// ---------------------------------------------------------------- language, theme, sound
+// ---------------------------------------------------------------- theme and sound
 
 const darkDevice = matchMedia('(prefers-color-scheme: dark)');
 function isDark() {
@@ -535,10 +534,7 @@ function drawHeader() {
   };
   label($('#theme'), t(isDark() ? 'themeToLight' : 'themeToDark'));
   label($('#sound'), t(settings.muted ? 'soundOn' : 'soundOff'));
-  label($('#language'), t('languageLabel'));
-  $('#language').lang = getLanguage() === 'en' ? 'bn' : 'en';
   $('#sound').classList.toggle('muted', settings.muted);
-  document.title = t('title');
 }
 
 function toggleSound() {
@@ -549,7 +545,6 @@ function toggleSound() {
 }
 
 function drawAll() {
-  translatePage();
   drawHeader();
   drawForm();
   drawState();
@@ -560,13 +555,6 @@ $('#theme').onclick = () => {
   settings.theme = isDark() ? 'light' : 'dark';
   save('settings', settings);
   drawHeader();
-};
-$('#language').onclick = () => {
-  settings.language = getLanguage() === 'en' ? 'bn' : 'en';
-  setLanguage(settings.language);
-  save('settings', settings);
-  message = null;
-  drawAll();
 };
 darkDevice.addEventListener('change', drawHeader);
 $('#help').onclick = openHelp;
@@ -582,7 +570,6 @@ $('#reset-score').onclick = () => {
 
 // ---------------------------------------------------------------- start
 
-setLanguage(settings.language);
 sound.setMuted(settings.muted);
 buildColumns();
 buildPalettes();

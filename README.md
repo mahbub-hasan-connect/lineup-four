@@ -6,9 +6,11 @@ JavaScript: nothing to install, no server and no libraries.
 
 ![The game on a computer](docs/screenshots/computer-light.png)
 
-| Playing | বাংলা | How to play | New game |
-| --- | --- | --- | --- |
-| ![Phone game](docs/screenshots/phone-game.png) | ![Phone game in Bangla](docs/screenshots/phone-bangla.png) | ![How to play](docs/screenshots/phone-help.png) | ![New game choices](docs/screenshots/phone-setup.png) |
+| Playing | How to play | New game |
+| --- | --- | --- |
+| ![Phone game](docs/screenshots/phone-game.png) | ![How to play](docs/screenshots/phone-help.png) | ![New game choices](docs/screenshots/phone-setup.png) |
+
+![New game on a computer](docs/screenshots/computer-new-game.png)
 
 ![A win in dark mode](docs/screenshots/computer-dark-win.png)
 
@@ -22,7 +24,7 @@ JavaScript: nothing to install, no server and no libraries.
 - Touch, mouse and keyboard
 - Undo, restart, hint, and sound with a mute button
 - Scoreboard and unfinished game saved on the device
-- English and বাংলা, light and dark mode
+- Calm, minimal look in light and dark mode
 - The AI runs in a Web Worker, so the page stays smooth while it thinks
 
 ### Keyboard
@@ -111,9 +113,9 @@ js/ai-worker.js       runs the search in a Web Worker
 js/ai-client.js       sends positions to the worker
 js/board-view.js      draws the board and the discs
 js/main.js            turns, buttons, dialogs and scores
-js/i18n.js            all English and Bangla text
+js/text.js            words that change while you play
 js/sound.js           sounds
 js/storage.js         saves on the device
-fonts/                Anek Bangla (SIL Open Font License, see fonts/OFL.txt)
+fonts/                Anek Latin (SIL Open Font License, see fonts/OFL.txt)
 tests/                rules, search and Python match
 ```
